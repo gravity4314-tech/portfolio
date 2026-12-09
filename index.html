@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14110f" />
+  <title>Portfolio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #14110f;
+      --surface: #1f1a17;
+      --surface-2: #2a231f;
+      --text: #f4ebe0;
+      --muted: #a89a8a;
+      --accent: #e2c595;
+      --plum: #a9597f;
+      --line: rgba(226, 197, 149, 0.16);
+      --nav-h: 64px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 12px; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      -webkit-tap-highlight-color: transparent;
+    }
+    img, video { max-width: 100%; display: block; }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; }
+
+    /* ---------- Tiện ích ---------- */
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+    section { position: relative; padding: 96px 0 72px; }
+    .eyebrow {
+      display: inline-block; color: var(--accent); font-size: .75rem;
+      letter-spacing: .2em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    h2 { font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; margin-bottom: 18px; }
+    .muted { color: var(--muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface); text-decoration: none;
+      transition: transform .2s var(--ease), background .2s, border-color .2s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:active { transform: scale(.97); }
+    .btn.primary { background: var(--accent); color: #1a140f; border-color: transparent; font-weight: 600; }
+    .file-btn { position: relative; overflow: hidden; }
+    .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+    /* ---------- Reveal khi cuộn tới ---------- */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .08s; }
+    .reveal.d2 { transition-delay: .16s; }
+    .reveal.d3 { transition-delay: .24s; }
+
+    /* ---------- HOME ---------- */
+    #home {
+      min-height: 100vh; min-height: 100dvh; padding: 0;
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55;
+      animation: float 14s ease-in-out infinite; pointer-events: none;
+    }
+    .blob.b1 { width: 320px; height: 320px; background: var(--plum); top: -80px; right: -60px; }
+    .blob.b2 { width: 260px; height: 260px; background: var(--accent); bottom: 10%; left: -80px; animation-delay: -5s; opacity: .3; }
+    .blob.b3 { width: 180px; height: 180px; background: #7d4a68; top: 45%; right: 15%; animation-delay: -9s; opacity: .4; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -40px) scale(1.08); }
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(2.6rem, 11vw, 5.4rem); line-height: 1.02; letter-spacing: -.02em; }
+    .hero h1 .line { display: block; overflow: hidden; }
+    .hero h1 .line span {
+      display: inline-block; transform: translateY(105%);
+      animation: rise .9s var(--ease) forwards;
+    }
+    .hero h1 .line:nth-child(2) span { animation-delay: .12s; }
+    @keyframes rise { to { transform: none; } }
+    .gold {
+      background: linear-gradient(120deg, #fff5df 0%, #e2c595 50%, #b08656 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .role { margin-top: 22px; font-size: clamp(1.05rem, 3.6vw, 1.3rem); color: var(--muted); min-height: 2em; }
+    .role b { color: var(--text); font-weight: 500; }
+    .caret { display: inline-block; width: 2px; height: 1em; background: var(--accent); margin-left: 4px; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+    .scroll-hint {
+      position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%);
+      font-size: .75rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .scroll-hint i {
+      width: 1px; height: 36px; background: linear-gradient(var(--accent), transparent);
+      animation: drip 1.8s ease-in-out infinite;
+    }
+    @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+    /* ---------- Marquee ---------- */
+    .marquee { border-block: 1px solid var(--line); overflow: hidden; padding: 16px 0; background: var(--surface); }
+    .marquee-track { display: flex; width: max-content; animation: slide 22s linear infinite; }
+    .marquee-track span { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; padding: 0 22px; white-space: nowrap; color: var(--muted); }
+    .marquee-track span:nth-child(odd) { color: var(--accent); font-style: italic; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    /* ---------- ABOUT ---------- */
+    .about-grid { display: grid; gap: 28px; align-items: center; }
+    .avatar {
+      width: 100%; max-width: 280px; aspect-ratio: 1; border-radius: 28px; margin: 0 auto;
+      background: linear-gradient(135deg, #7d4a68, #e2c595 70%, #b08656);
+      position: relative; overflow: hidden;
+    }
+    .avatar::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 50%);
+    }
+    .avatar:hover { transform: rotate(-2deg) scale(1.02); }
+    .avatar { transition: transform .4s var(--ease); }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+    .tags span {
+      padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+      font-size: .9rem; transition: transform .2s var(--ease), border-color .2s;
+    }
+    .tags span:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+    .stats div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 10px; text-align: center; }
+    .stats strong { display: block; font-family: Georgia, serif; font-size: 1.7rem; color: var(--accent); font-weight: 600; }
+    .stats small { color: var(--muted); font-size: .75rem; }
+    .contact { display: grid; gap: 10px; margin-top: 26px; }
+    .contact a {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      min-height: 54px; padding: 0 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+      text-decoration: none; transition: border-color .2s, transform .2s var(--ease);
+    }
+    .contact a:hover { border-color: var(--accent); transform: translateX(4px); }
+    .contact a span:last-child { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- IMAGE ---------- */
+    #image { background: linear-gradient(180deg, var(--bg), #1a1411 50%, var(--bg)); }
+    .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .head-row h2 { margin: 0; }
+    .gallery { columns: 2; column-gap: 10px; }
+    .gallery figure {
+      break-inside: avoid; margin-bottom: 10px; position: relative; overflow: hidden;
+      border-radius: 16px; cursor: zoom-in; background: var(--surface);
+      opacity: 0; transform: scale(.96); transition: opacity .6s var(--ease), transform .6s var(--ease);
+    }
+    .gallery figure.in { opacity: 1; transform: none; }
+    .gallery img { width: 100%; height: auto; transition: transform .6s var(--ease); }
+    .gallery figure:hover img { transform: scale(1.06); }
+    .gallery figcaption {
+      position: absolute; inset: auto 0 0 0; padding: 22px 10px 8px; font-size: .78rem; color: #fff;
+      background: linear-gradient(transparent, rgba(0,0,0,.7));
+      transform: translateY(100%); transition: transform .3s var(--ease);
+    }
+    .gallery figure:hover figcaption, .gallery figure:focus-within figcaption { transform: none; }
+    @media (hover: none) { .gallery figcaption { transform: none; } }
+
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(8,6,5,.94); z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox img { max-height: 88dvh; max-width: 100%; border-radius: 12px; transform: scale(.95); transition: transform .35s var(--ease); }
+    .lightbox.open img { transform: none; }
+    .lb-close, .lb-nav {
+      position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+      background: rgba(255,255,255,.12); font-size: 1.3rem; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-close { top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
+    .lb-nav.prev { left: 10px; top: 50%; transform: translateY(-50%); }
+    .lb-nav.next { right: 10px; top: 50%; transform: translateY(-50%); }
+    @media (min-width: 720px) { .gallery { columns: 3; } }
+
+    /* ---------- VIDEO ---------- */
+    .player {
+      position: relative; border-radius: 22px; overflow: hidden; background: #000;
+      aspect-ratio: 16 / 9; border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+    }
+    .player video { width: 100%; height: 100%; object-fit: contain; }
+    .player .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--muted); font-size: .95rem; }
+    .play-badge {
+      position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+      background: var(--accent); color: #1a140f; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      pointer-events: none; box-shadow: 0 0 0 0 rgba(226,197,149,.6); animation: pulse 2s infinite;
+    }
+    .player.playing .play-badge { display: none; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 26px rgba(226,197,149,0); } 100% { box-shadow: 0 0 0 0 rgba(226,197,149,0); } }
+    .vlist { display: grid; gap: 10px; margin-top: 18px; }
+    .vlist button {
+      text-align: left; min-height: 56px; padding: 0 16px; border-radius: 14px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; gap: 12px;
+      transition: border-color .2s, transform .2s var(--ease);
+    }
+    .vlist button:hover { transform: translateX(4px); }
+    .vlist button.current { border-color: var(--accent); }
+    .vlist button .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+    .vlist button.current .dot { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .vlist button span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- Điều hướng dưới ---------- */
+    nav.tabs {
+      position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: max-content; margin: 0 auto; transform: translateZ(0); -webkit-transform: translateZ(0);
+      z-index: 50; display: flex; gap: 4px; padding: 6px; border-radius: 999px;
+      background: rgba(31,26,23,.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+    nav.tabs a {
+      position: relative; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px;
+      border-radius: 999px; text-decoration: none; color: var(--muted); font-size: .85rem; transition: background .3s, color .3s;
+    }
+    nav.tabs a .ico { font-size: 1.05rem; }
+    nav.tabs a.active { background: var(--accent); color: #1a140f; font-weight: 600; }
+    @media (max-width: 380px) { nav.tabs a span.lbl { display: none; } nav.tabs a { padding: 0 12px; } }
+
+    /* ---------- Màn hình rộng ---------- */
+    @media (min-width: 760px) {
+      .about-grid { grid-template-columns: 1fr 1.2fr; gap: 56px; }
+      .avatar { margin: 0; }
+      section { padding: 120px 0 96px; }
+    }
+
+    /* ---------- Giảm chuyển động nếu người dùng yêu cầu ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .reveal, .gallery figure { opacity: 1; transform: none; }
+      .hero h1 .line span { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow reveal">Portfolio · 2026</span>
+      <h1>
+        <span class="line"><span class="gold">Xin chào,</span></span>
+        <span class="line"><span>mình là Tên Bạn</span></span>
+      </h1>
+      <p class="role reveal d2" id="role">
+        <b>Nhiếp ảnh gia</b> · <span id="role-text"></span><span class="caret"></span>
+      </p>
+      <div class="hero-cta reveal d3">
+        <a class="btn primary" href="#image">Xem ảnh ↓</a>
+        <a class="btn" href="#video">Xem video</a>
+      </div>
+    </div>
+    <div class="scroll-hint"><span>Cuộn xuống</span><i></i></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <div class="avatar" aria-hidden="true"></div>
+      </div>
+      <div>
+        <span class="eyebrow reveal">Giới thiệu</span>
+        <h2 class="reveal d1">Kể chuyện bằng ánh sáng và chuyển động</h2>
+        <p class="reveal d1">Mình làm việc với ánh sáng, bố cục và cảm xúc. Thích những khoảnh khắc đời thường được ghi lại một cách chân thật.</p>
+        <p class="muted reveal d2">Viết thêm vài dòng về hành trình, kinh nghiệm và điều bạn đang theo đuổi tại đây.</p>
+        <div class="tags reveal d2">
+          <span>📷 Nhiếp ảnh</span><span>🎬 Quay video</span><span>🎨 Chỉnh màu</span><span>✏️ Thiết kế</span>
+        </div>
+        <div class="stats reveal d3">
+          <div><strong data-count="120">0</strong><small>Dự án</small></div>
+          <div><strong data-count="8">0</strong><small>Năm kinh nghiệm</small></div>
+          <div><strong data-count="45">0</strong><small>Khách hàng</small></div>
+        </div>
+        <div class="contact reveal d3">
+          <a href="mailto:ban@example.com"><span>✉️ Email</span><span>ban@example.com</span></a>
+          <a href="tel:+84900000000"><span>📞 Điện thoại</span><span>090 000 0000</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMAGE -->
+  <section id="image">
+    <div class="wrap">
+      <div class="head-row">
+        <div class="reveal">
+          <span class="eyebrow">Thư viện</span>
+          <h2>Hình ảnh</h2>
+        </div>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section id="video">
+    <div class="wrap">
+      <div class="head-row">
+        <div class="reveal">
+          <span class="eyebrow">Thư viện</span>
+          <h2>Video</h2>
+        </div>
+      </div>
+      <div class="player reveal" id="player">
+        <div class="empty" id="empty">Chưa có video. Bấm “Thêm video” để chọn từ điện thoại.</div>
+        <div class="play-badge">▶</div>
+      </div>
+      <div class="vlist" id="vlist"></div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lb-close" aria-label="Đóng">✕</button>
+    <button class="lb-nav prev" aria-label="Ảnh trước">‹</button>
+    <img id="lb-img" alt="" />
+    <button class="lb-nav next" aria-label="Ảnh sau">›</button>
+  </div>
+
+  <!-- Điều hướng nổi -->
+  <nav class="tabs" aria-label="Điều hướng">
+    <a href="#home" data-s="home"><span class="ico">⌂</span><span class="lbl">Home</span></a>
+    <a href="#about" data-s="about"><span class="ico">◐</span><span class="lbl">About</span></a>
+    <a href="#image" data-s="image"><span class="ico">▦</span><span class="lbl">Image</span></a>
+    <a href="#video" data-s="video"><span class="ico">▶</span><span class="lbl">Video</span></a>
+  </nav>
+
+  <script>
+    // ---------- Chữ chạy đổi vai trò ở Home ----------
+    const roles = ['chụp chân dung', 'quay phim ngắn', 'chỉnh màu điện ảnh', 'kể chuyện thương hiệu'];
+    const roleEl = document.getElementById('role-text');
+    let ri = 0, ci = 0, deleting = false;
+    function typeLoop() {
+      const word = roles[ri];
+      if (!deleting) {
+        roleEl.textContent = word.slice(0, ++ci);
+        if (ci === word.length) { deleting = true; return setTimeout(typeLoop, 1600); }
+        setTimeout(typeLoop, 70);
+      } else {
+        roleEl.textContent = word.slice(0, --ci);
+        if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; return setTimeout(typeLoop, 300); }
+        setTimeout(typeLoop, 35);
+      }
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) typeLoop();
+    else roleEl.textContent = roles[0];
+
+    // ---------- Marquee ----------
+    const words = ['Nhiếp ảnh', 'Video', 'Chân dung', 'Sự kiện', 'Thương hiệu', 'Chỉnh màu'];
+    const track = document.getElementById('marquee');
+    const row = words.map(w => `<span>${w}</span><span>✦</span>`).join('');
+    track.innerHTML = row + row;
+
+    // ---------- Hiệu ứng khi cuộn tới ----------
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Đếm số ở phần About
+    const counter = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target, end = +el.dataset.count, t0 = performance.now();
+        const step = t => {
+          const p = Math.min((t - t0) / 1400, 1);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        counter.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-count]').forEach(el => counter.observe(el));
+
+    // ---------- Điều hướng nổi: làm sáng mục đang xem ----------
+    const navLinks = document.querySelectorAll('nav.tabs a');
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.classList.toggle('active', a.dataset.s === e.target.id));
+        }
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+
+    // ---------- Ảnh ----------
+    const palettes = [
+      ['#7d4a68', '#e2c595'], ['#2c211c', '#b08656'], ['#c97d9d', '#f1e2c6'],
+      ['#38302a', '#e7cc9f'], ['#5c2f45', '#dcb684'], ['#211915', '#ece2d4']
+    ];
+    const heights = [520, 380, 440, 600, 400, 480];
+    function sampleSvg(i) {
+      const [a, b] = palettes[i];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 ${heights[i]}">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+        <rect width="600" height="${heights[i]}" fill="url(#g)"/>
+        <circle cx="${150 + i * 50}" cy="${heights[i] * 0.4}" r="${110 + i * 8}" fill="${b}" opacity=".3"/>
+        <circle cx="${460 - i * 30}" cy="${heights[i] * 0.75}" r="70" fill="#fff" opacity=".08"/>
+        <text x="50%" y="94%" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#fff" opacity=".75">Ảnh ${i + 1}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const gallery = document.getElementById('gallery');
+    const photos = [];
+    const figIO = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('in'), i * 80);
+          figIO.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    function addPhoto(src, caption) {
+      const idx = photos.push({ src, caption }) - 1;
+      const fig = document.createElement('figure');
+      fig.tabIndex = 0;
+      fig.innerHTML = `<img loading="lazy" alt="${caption}" src="${src}"><figcaption>${caption}</figcaption>`;
+      fig.addEventListener('click', () => openLb(idx));
+      fig.addEventListener('keydown', e => { if (e.key === 'Enter') openLb(idx); });
+      gallery.appendChild(fig);
+      figIO.observe(fig);
+    }
+    // Nội dung được đọc từ media.json (xem hướng dẫn trong file đó)
+    fetch('media.json', { cache: 'no-cache' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.images && data.images.length) {
+          data.images.forEach(i => addPhoto(i.src, i.caption));
+        } else {
+          for (let i = 0; i < palettes.length; i++) addPhoto(sampleSvg(i), `Ảnh ${i + 1}`);
+        }
+        (data.videos || []).forEach(v => addVideo(v.src, v.title));
+      })
+      .catch(() => {
+        for (let i = 0; i < palettes.length; i++) addPhoto(sampleSvg(i), `Ảnh ${i + 1}`);
+      });
+
+    // Lightbox
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    let cur = 0;
+    function openLb(i) {
+      cur = (i + photos.length) % photos.length;
+      lbImg.src = photos[cur].src;
+      lbImg.alt = photos[cur].caption;
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLb() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    lb.querySelector('.lb-close').addEventListener('click', closeLb);
+    lb.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); openLb(cur - 1); });
+    lb.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); openLb(cur + 1); });
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    let tx = null;
+    lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (tx === null) return;
+      const dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 50) openLb(cur + (dx < 0 ? 1 : -1));
+      tx = null;
+    });
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      if (e.key === 'ArrowRight') openLb(cur + 1);
+      if (e.key === 'ArrowLeft') openLb(cur - 1);
+    });
+
+    // ---------- Video ----------
+    const videos = [];
+    const player = document.getElementById('player');
+    const empty = document.getElementById('empty');
+    const vlist = document.getElementById('vlist');
+
+    function playVideo(i) {
+      const v = videos[i];
+      player.querySelectorAll('video').forEach(x => x.remove());
+      empty.style.display = 'none';
+      const el = document.createElement('video');
+      el.src = v.src;
+      el.controls = true;
+      el.playsInline = true;
+      el.preload = 'metadata';
+      el.addEventListener('play', () => player.classList.add('playing'));
+      el.addEventListener('pause', () => player.classList.remove('playing'));
+      player.insertBefore(el, player.querySelector('.play-badge'));
+      vlist.querySelectorAll('button').forEach((b, idx) => b.classList.toggle('current', idx === i));
+    }
+    player.querySelector('.play-badge').addEventListener('click', () => {
+      const el = player.querySelector('video');
+      if (el) el.play();
+    });
+
+    function addVideo(src, title) {
+      videos.push({ src, name: title });
+      const idx = videos.length - 1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = `<span class="dot"></span><span class="t"></span>`;
+      btn.querySelector('.t').textContent = title;
+      btn.addEventListener('click', () => playVideo(idx));
+      vlist.appendChild(btn);
+      if (idx === 0) playVideo(0);
+    }
+  </script>
+</body>
+</html>
